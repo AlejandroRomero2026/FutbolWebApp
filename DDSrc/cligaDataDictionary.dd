@@ -3,6 +3,19 @@
 Open liga
 Open equipo
 
+// ===== SPRINT 3: lista de países permitidos (tabla de validación) =====
+Object oPaisVT is a DescriptionValidationTable
+    Procedure Fill_List
+        Forward Send Fill_List
+        Send Add_Table_Value "España"     "España"
+        Send Add_Table_Value "Inglaterra" "Inglaterra"
+        Send Add_Table_Value "Italia"     "Italia"
+        Send Add_Table_Value "Alemania"   "Alemania"
+        Send Add_Table_Value "Francia"    "Francia"
+        Send Add_Table_Value "Portugal"   "Portugal"
+    End_Procedure
+End_Object
+
 Class cligaDataDictionary is a DataDictionary
     
     Procedure Construct_Object
@@ -16,6 +29,46 @@ Class cligaDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        // ===== SPRINT 3 - Mejoras visuales desde el Data Dictionary =====
+
+        // ID: no editable
+        Set Field_Label_Long  Field liga.ID to "Código de liga"
+        Set Field_Label_Short Field liga.ID to "ID"
+        Set Status_Help Field liga.ID to "Identificador interno de la liga (no editable)."
+        Set Field_Option      Field liga.ID DD_DISPLAYONLY to True
+
+        // Nombre: obligatorio
+        Set Field_Label_Long  Field liga.Nombre to "Nombre de la liga"
+        Set Field_Label_Short Field liga.Nombre to "Liga"
+        Set Status_Help Field liga.Nombre to "Nombre oficial de la competición. Obligatorio."
+        Set Field_Option      Field liga.Nombre DD_REQUIRED to True
+
+        // País: lista cerrada (desplegable)
+        Set Field_Label_Long  Field liga.Pais to "País"
+        Set Field_Label_Short Field liga.Pais to "País"
+        Set Status_Help Field liga.Pais to "País de la competición. Selecciona uno de la lista."
+        Set Field_Option      Field liga.Pais DD_REQUIRED to True
+        Set Field_Value_Table Field liga.Pais to oPaisVT
+
+        // Nº equipos: calculado desde equipo, solo lectura
+        Set Field_Label_Long  Field liga.Equipos to "Nº de equipos"
+        Set Field_Label_Short Field liga.Equipos to "Equipos"
+        Set Status_Help Field liga.Equipos to "Número de equipos de la liga (se calcula automáticamente)."
+        Set Field_Option      Field liga.Equipos DD_DISPLAYONLY to True
+
+        // Máx. equipos: rango permitido
+        Set Field_Label_Long  Field liga.EquiposMax to "Máximo de equipos"
+        Set Field_Label_Short Field liga.EquiposMax to "Máx."
+        Set Status_Help Field liga.EquiposMax to "Máximo de equipos permitido en la liga (entre 2 y 30)."
+        Set Field_Value_Range Field liga.EquiposMax to 2 30
+
+    End_Procedure
+
+    // Valores por defecto al crear una liga nueva
+    Procedure Field_Defaults
+        Forward Send Field_Defaults
+        Set Field_Changed_Value Field liga.Equipos    to 0
+        Set Field_Changed_Value Field liga.EquiposMax to 20
     End_Procedure
 
 End_Class

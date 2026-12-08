@@ -19,6 +19,43 @@ Class cjugadorDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        // ===== SPRINT 3 - Mejoras visuales desde el Data Dictionary =====
+
+        // ID: no editable
+        Set Field_Label_Long  Field jugador.ID to "Código de jugador"
+        Set Field_Label_Short Field jugador.ID to "ID"
+        Set Status_Help Field jugador.ID to "Identificador interno del jugador (no editable)."
+        Set Field_Option      Field jugador.ID DD_DISPLAYONLY to True
+
+        // Nombre: obligatorio
+        Set Field_Label_Long  Field jugador.Nombre to "Nombre del jugador"
+        Set Field_Label_Short Field jugador.Nombre to "Nombre"
+        Set Status_Help Field jugador.Nombre to "Nombre del jugador. Obligatorio."
+        Set Field_Option      Field jugador.Nombre DD_REQUIRED to True
+
+        // Apellido: obligatorio
+        Set Field_Label_Long  Field jugador.Apellido to "Apellido del jugador"
+        Set Field_Label_Short Field jugador.Apellido to "Apellido"
+        Set Status_Help Field jugador.Apellido to "Apellido del jugador. Obligatorio."
+        Set Field_Option      Field jugador.Apellido DD_REQUIRED to True
+
+        // Nacionalidad
+        Set Field_Label_Long  Field jugador.Nacionalidad to "Nacionalidad"
+        Set Field_Label_Short Field jugador.Nacionalidad to "Nac."
+        Set Status_Help Field jugador.Nacionalidad to "Nacionalidad del jugador."
+
     End_Procedure
+
+    // ===== SPRINT 3: un jugador debe pertenecer a un equipo =====
+    Function Validate_Save Returns Integer
+        Integer iRetVal
+        Forward Get Validate_Save to iRetVal
+        If (iRetVal) Function_Return iRetVal
+
+        If (equipo.ID = 0) Begin
+            Send UserError "El jugador debe tener un equipo asignado." "Validación"
+            Function_Return 1
+        End
+    End_Function
 
 End_Class
