@@ -21,6 +21,49 @@ Class cequipoDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        // ===== SPRINT 3 - Mejoras visuales desde el Data Dictionary =====
+
+        // ID: no editable
+        Set Field_Label_Long  Field equipo.ID to "Código de equipo"
+        Set Field_Label_Short Field equipo.ID to "ID"
+        Set Status_Help Field equipo.ID to "Identificador interno del equipo (no editable)."
+        Set Field_Option      Field equipo.ID DD_DISPLAYONLY to True
+
+        // Nombre: obligatorio
+        Set Field_Label_Long  Field equipo.Nombre to "Nombre del equipo"
+        Set Field_Label_Short Field equipo.Nombre to "Equipo"
+        Set Status_Help Field equipo.Nombre to "Nombre del club. Obligatorio."
+        Set Field_Option      Field equipo.Nombre DD_REQUIRED to True
+
+        // LigaID: clave de la liga (se elige con la lupa)
+        Set Field_Label_Long  Field equipo.LigaID to "Liga"
+        Set Status_Help Field equipo.LigaID to "Liga en la que juega el equipo. Selecciónala con la lupa."
+
     End_Procedure
+
+    // ===== SPRINT 3: Nº de equipos de la liga calculado automáticamente =====
+    // Al guardar un equipo nuevo (o cambiarlo de liga) suma 1 a su liga
+    Procedure Update
+        Forward Send Update
+        Add 1 to liga.Equipos
+    End_Procedure
+
+    // Al borrar un equipo (o sacarlo de su liga) resta 1 a la liga anterior
+    Procedure Backout
+        Forward Send Backout
+        Subtract 1 from liga.Equipos
+    End_Procedure
+
+    // ===== SPRINT 3: no permitir más equipos que el máximo de la liga =====
+    Function Validate_Save Returns Integer
+        Integer iRetVal
+        Forward Get Validate_Save to iRetVal
+        If (iRetVal) Function_Return iRetVal
+
+        If (liga.Equipos > liga.EquiposMax) Begin
+            Send UserError "La liga ya tiene el número máximo de equipos permitido." "Validación"
+            Function_Return 1
+        End
+    End_Function
 
 End_Class

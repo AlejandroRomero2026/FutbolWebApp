@@ -3,6 +3,17 @@
 Open posicion
 Open jugadorposicion
 
+// ===== SPRINT 3: lista de posiciones permitidas (tabla de validación) =====
+Object oPosicionVT is a DescriptionValidationTable
+    Procedure Fill_List
+        Forward Send Fill_List
+        Send Add_Table_Value "Portero"        "Portero"
+        Send Add_Table_Value "Defensa"        "Defensa"
+        Send Add_Table_Value "Centrocampista" "Centrocampista"
+        Send Add_Table_Value "Delantero"      "Delantero"
+    End_Procedure
+End_Object
+
 Class cposicionDataDictionary is a DataDictionary
     
     Procedure Construct_Object
@@ -15,6 +26,21 @@ Class cposicionDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+        // ===== SPRINT 3 - Mejoras visuales desde el Data Dictionary =====
+
+        // ID: no editable
+        Set Field_Label_Long  Field posicion.ID to "Código de posición"
+        Set Field_Label_Short Field posicion.ID to "ID"
+        Set Status_Help Field posicion.ID to "Identificador interno de la posición (no editable)."
+        Set Field_Option      Field posicion.ID DD_DISPLAYONLY to True
+
+        // Nombre: obligatorio y solo valores de la lista
+        Set Field_Label_Long  Field posicion.Nombre to "Posición"
+        Set Field_Label_Short Field posicion.Nombre to "Posición"
+        Set Status_Help Field posicion.Nombre to "Demarcación del jugador. Selecciona una de la lista."
+        Set Field_Option      Field posicion.Nombre DD_REQUIRED to True
+        Set Field_Value_Table Field posicion.Nombre to oPosicionVT
 
     End_Procedure
 
